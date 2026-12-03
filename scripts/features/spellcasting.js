@@ -1,5 +1,5 @@
 import { MODULE_ID, SETTINGS } from "../constants.js";
-import { CompatDialog, confirmDialog } from "../lib/dialogs.js";
+import { confirmDialog } from "../lib/dialogs.js";
 import { getMoveCardInfo, findMoveItem } from "../lib/move-card.js";
 import { getMoveChoiceData, promptChoiceSelection } from "../lib/move-choices.js";
 import { announceActionApplied } from "../lib/announce.js";
@@ -13,6 +13,13 @@ import { handleSpellHeal } from "./healing.js";
 import { handleSpellDamage } from "./spell-damage.js";
 import { expandAmbiguousOngoingSpellRows } from "../lib/translation-import.js";
 import { filterDisabledNames } from "../lib/move-toggles.js";
+import {
+  filterCastableSpells,
+  collectPreRollBonus,
+  runResolvedHandlers,
+  rememberCastSpell,
+  takeCastSpell
+} from "../lib/spell-cast-handlers.js";
 
 function splitCommaList(settingKey) {
   const parse = (value) =>
@@ -166,74 +173,96 @@ function promptPartialConsequence(actor, moveItem, spell) {
   });
 }
 
-// 준비된 주문(system.prepared === true) 중에서 실제로 사용할 주문을 고르게 한다.
-function promptSpellChoice(actor, result, moveItem, isExtreme) {
-  const prepared = actor.items.filter((i) => i.type === "spell" && i.system?.prepared);
-  if (prepared.length === 0) {
-    ui.notifications.warn(game.i18n.format("DWAUTO.Spell.NoPrepared", { name: actor.name }));
-    return;
+// 고른 주문의 효과(지속 등록·치유·피해)와 부분성공/강화 후속 처리를 이어간다.
+async function resolveSpellCast(actor, spell, result, moveItem, isExtreme) {
+  const config = await addActiveOngoingSpell(actor, spell);
+  if (config) {
+    const penaltyLabel = game.i18n.localize(`DWAUTO.OngoingSpells.Penalty.${config.castPenalty}`);
+    announceActionApplied(actor, spell.name, game.i18n.format("DWAUTO.Spell.NowOngoing", { penalty: penaltyLabel }));
   }
 
-  const options = prepared.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+  await handleSpellHeal(actor, spell);
+  await handleSpellDamage(actor, spell);
 
-  new CompatDialog({
-    title: game.i18n.localize("DWAUTO.Spell.ChooseTitle"),
-    content: `
-      <form>
-        <div class="form-group">
-          <label>${game.i18n.localize("DWAUTO.Spell.ChooseLabel")}</label>
-          <select name="spell">${options}</select>
-        </div>
-      </form>
-    `,
-    buttons: {
-      ok: {
-        label: game.i18n.localize("DWAUTO.Confirm"),
-        callback: async (html) => {
-          const spell = actor.items.get(html.find('[name="spell"]').val());
-          if (!spell) return;
-
-          const config = await addActiveOngoingSpell(actor, spell);
-          if (config) {
-            const penaltyLabel = game.i18n.localize(`DWAUTO.OngoingSpells.Penalty.${config.castPenalty}`);
-            announceActionApplied(actor, spell.name, game.i18n.format("DWAUTO.Spell.NowOngoing", { penalty: penaltyLabel }));
-          }
-
-          await handleSpellHeal(actor, spell);
-          await handleSpellDamage(actor, spell);
-
-          if (result === "partial") {
-            promptPartialConsequence(actor, moveItem, spell);
-          } else if (result === "success") {
-            const empower = getEmpowerRow(actor);
-            if (empower) {
-              promptEmpowerFlow(actor, moveItem, spell, empower, isExtreme);
-            }
-          }
-        }
-      },
-      cancel: { label: game.i18n.localize("DWAUTO.Cancel") }
-    },
-    default: "ok"
-  }).render(true);
+  if (result === "partial") {
+    promptPartialConsequence(actor, moveItem, spell);
+  } else if (result === "success") {
+    const empower = getEmpowerRow(actor);
+    if (empower) {
+      promptEmpowerFlow(actor, moveItem, spell, empower, isExtreme);
+    }
+  }
 }
 
-function onCreateChatMessage(message, options, userId) {
+// 준비된 주문(system.prepared === true) 중에서 사용할 주문을 고르는 창.
+// 고르면 그 주문을, 취소하거나 고를 주문이 없으면 null을 돌려준다.
+// 다른 모듈이 등록한 핸들러(lib/spell-cast-handlers.js)가 목록을 좁힐 수 있다.
+async function chooseSpell(actor, moveItem) {
+  const prepared = actor.items.filter((i) => i.type === "spell" && i.system?.prepared);
+  const spells = await filterCastableSpells(actor, moveItem, prepared);
+  if (spells.length === 0) {
+    ui.notifications.warn(game.i18n.format("DWAUTO.Spell.NoPrepared", { name: actor.name }));
+    return null;
+  }
+
+  const options = spells.map((s) => `<option value="${s.id}">${foundry.utils.escapeHTML(s.name)}</option>`).join("");
+  const spellId = await foundry.applications.api.DialogV2.wait({
+    window: { title: game.i18n.localize("DWAUTO.Spell.ChooseTitle") },
+    content: `
+      <div class="form-group">
+        <label>${game.i18n.localize("DWAUTO.Spell.ChooseLabel")}</label>
+        <select name="spell">${options}</select>
+      </div>
+    `,
+    buttons: [
+      {
+        action: "ok",
+        label: game.i18n.localize("DWAUTO.Confirm"),
+        default: true,
+        callback: (event, button) => button.form.elements.spell.value
+      },
+      { action: "cancel", label: game.i18n.localize("DWAUTO.Cancel") }
+    ],
+    rejectClose: false
+  });
+  if (!spellId || spellId === "cancel") return null;
+  return actor.items.get(spellId) ?? null;
+}
+
+// 판정 전 단계(lib/roll-wrapper.js에서 호출): 주문을 고르고, 등록된 핸들러의
+// 보정치를 모아 돌려준다. 취소하면 { cancelled: true } — 판정을 굴리지 않는다.
+export async function prepareSpellCast(actor, moveItem) {
+  const spell = await chooseSpell(actor, moveItem);
+  if (!spell) return { cancelled: true, bonus: 0 };
+  rememberCastSpell(actor, spell);
+  const bonus = await collectPreRollBonus(actor, moveItem, spell);
+  return { cancelled: false, bonus, spell };
+}
+
+async function onCreateChatMessage(message, options, userId) {
   if (game.system.id !== "dungeonworld") return;
   if (!game.settings.get(MODULE_ID, SETTINGS.ENABLE_SPELLCASTING_ASSISTANT)) return;
-  // 굴린 사람의 클라이언트에서만 후속 다이얼로그를 띄운다.
+  // 굴린 사람의 클라이언트에서만 후속 처리를 한다.
   if (userId !== game.user.id) return;
 
   const info = getMoveCardInfo(message);
   if (!info) return;
   const { actor, title, result, isExtreme, originalTitle } = info;
-  if (result !== "success" && result !== "partial") return;
 
   const castNames = splitCommaList(SETTINGS.CAST_SPELL_MOVE_NAMES);
   if (!(castNames.includes(title) || (originalTitle != null && castNames.includes(originalTitle)))) return;
 
   const moveItem = findMoveItem(actor, title);
-  promptSpellChoice(actor, result, moveItem, isExtreme);
+  let spell = takeCastSpell(actor);
+  const hit = result === "success" || result === "partial";
+
+  // 판정 전에 고르지 못한 경우(매크로 등으로 굴림 보정 단계를 거치지 않음)에만
+  // 예전처럼 결과를 보고 고른다.
+  if (!spell && hit) spell = await chooseSpell(actor, moveItem);
+  if (!spell) return;
+
+  await runResolvedHandlers({ actor, moveItem, spell, result, isExtreme });
+  if (hit) await resolveSpellCast(actor, spell, result, moveItem, isExtreme);
 }
 
 // 캐릭터 시트의 주문 목록에 "지속중" 배지를 붙이고, 클릭하면 종료 여부를 묻는다.

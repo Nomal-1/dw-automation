@@ -220,6 +220,8 @@ lang/ko.json, en.json 전체 UI 문자열. 한국어가 사실상 1순위 언어
   - `getOrCreateTagsContainer` (캐릭터 시트 무브 항목에 배지 붙이기)
   - `registerAutomationFeature` (직업별 자동화 창에 자기 자동화를 등록: `{namespace, enableKey, label, hint, names, nameKeys, reactingNames, reactingNameKeys}`. 켜기 설정은 그 모듈의 것을 그대로 쓰고, 같은 켜기 설정으로 여러 번 등록하면 함께 켜지고 꺼지는 기능으로 보인다. 모듈 ready 순서와 상관없게 하려면 `Hooks.on("dwAutomationCollectFeatures", (register) => register({...}))`로 등록한다 — 창이 표를 만들 때마다 이 훅을 부른다)
   - `isMoveItemDisabled`, `isNameDisabled` (창에서 "이 액션 자동화"를 끈 액션인지 — 의존 모듈도 이걸 보고 그 액션의 자동화를 멈춘다)
+  - `registerSpellCastHandler({filterSpells, preRoll, resolved})` (주문 시전은 판정 *전에* 주문을 고른다. `filterSpells({actor, moveItem, spells})`는 고를 수 있는 주문 배열을 돌려 목록을 좁히고, `preRoll({actor, moveItem, spell})`은 이번 판정에 더할 숫자를, `resolved({actor, moveItem, spell, result, isExtreme})`는 결과 카드가 뜬 뒤 피해·치유 처리 전에 await된다(실패 포함). 등록 해제 함수를 돌려준다)
+  - `setPendingSpellEffectBonus(actor, amount, source)` (다음 주문 피해/치유 굴림에 한 번 더할 값. 주사위 식 문자열도 된다 — 예: `"2d4"`)
 
   새 함수가 필요하면 `public-api.js`에 추가하고 이 목록도 같이 갱신할 것.
   내부 파일 경로가 바뀌어도 여기 이름·시그니처만 유지하면 의존 모듈이 조용히

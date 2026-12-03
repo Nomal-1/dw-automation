@@ -12,6 +12,7 @@
 // 함수로 합쳐서 등록을 딱 한 번만 한다.
 import { MODULE_ID, SETTINGS } from "../constants.js";
 import { computeCastPenalty } from "./ongoing-spells-state.js";
+import { prepareSpellCast } from "../features/spellcasting.js";
 import {
   getFormcrafterRollModifier,
   shouldInterceptAskRoll,
@@ -251,6 +252,12 @@ async function wrappedRoll(wrapped, ...args) {
       return undefined;
     }
     spellPenalty = amount;
+
+    // 주문은 판정 전에 고른다(규칙집 "준비된 주문을 사용하면 판정한다").
+    // 고른 주문에 따라 다른 모듈이 보정치를 더할 수 있다(lib/spell-cast-handlers.js).
+    const cast = await prepareSpellCast(this.actor, this);
+    if (cast.cancelled) return undefined;
+    spellPenalty -= cast.bonus;
   }
 
   // 원조/방해(Aid or Interfere)는 대상/원조·방해 여부를 굴리기 "전"에

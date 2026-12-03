@@ -7,6 +7,8 @@ import { setPendingRollBonus, getPendingRollBonus, clearPendingRollBonus, rollBo
 import { getOrCreateTagsContainer } from "./sheet-badges.js";
 import { registerAutomationFeature } from "./automation-catalog.js";
 import { isMoveItemDisabled, isNameDisabled } from "./move-toggles.js";
+import { registerSpellCastHandler } from "./spell-cast-handlers.js";
+import { setPendingSpellEffectBonus } from "./spell-effect-bonus-state.js";
 
 // 이 모듈에 의존하는 다른 모듈(예: Nomal's DW 홈브루 자동화)이 scripts/lib/*.js
 // 내부 파일을 직접 import하지 않고 이 API 하나로만 접근하게 하기 위한 공개
@@ -55,6 +57,12 @@ export function buildPublicApi() {
 
     // lib/move-toggles.js — 창에서 "이 액션 자동화"를 끈 액션인지
     isMoveItemDisabled,
-    isNameDisabled
+    isNameDisabled,
+
+    // lib/spell-cast-handlers.js — 주문 시전(판정 전 주문 고르기)에 끼어들기
+    registerSpellCastHandler,
+
+    // lib/spell-effect-bonus-state.js — 다음 주문 피해/치유에 한 번 더할 값
+    setPendingSpellEffectBonus
   };
 }
