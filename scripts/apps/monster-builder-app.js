@@ -44,6 +44,7 @@ export class MonsterBuilderApp extends HandlebarsApplicationMixin(ApplicationV2)
   static DEFAULT_OPTIONS = {
     id: "dwauto-monster-builder",
     tag: "form",
+    classes: ["dwauto-wizard-app"],
     window: { resizable: true },
     position: { width: 640, height: "auto" },
     form: { handler: MonsterBuilderApp.#onSubmit, closeOnSubmit: true }

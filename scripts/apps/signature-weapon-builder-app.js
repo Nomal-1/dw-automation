@@ -43,6 +43,7 @@ export class SignatureWeaponBuilderApp extends HandlebarsApplicationMixin(Applic
   static DEFAULT_OPTIONS = {
     id: "dwauto-signature-weapon-builder",
     tag: "form",
+    classes: ["dwauto-wizard-app"],
     window: { resizable: true },
     position: { width: 560, height: "auto" },
     form: { handler: SignatureWeaponBuilderApp.#onSubmit, closeOnSubmit: true }

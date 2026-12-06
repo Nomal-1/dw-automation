@@ -524,6 +524,21 @@
   padding-left: 18px;
 }
 
+/* 고유병기·괴물 만들기 창: 내용이 화면보다 길면 창 안에서 스크롤하고, 결정 버튼은 항상 아래에 보이게 한다
+   (AppV2 기본 .window-content는 overflow: hidden이라 높이 1100px 넘는 폼의 버튼이 화면 밖으로 잘렸다) */
+.dwauto-wizard-app .window-content {
+  overflow-y: auto;
+}
+
+.dwauto-wizard-form .sheet-footer {
+  position: sticky;
+  bottom: 0;
+  padding: 6px 0 2px;
+  background: var(--color-bg, #f0eee5);
+  border-top: 1px solid rgba(120, 46, 34, 0.4);
+  z-index: 1;
+}
+
 .dwauto-wizard-form fieldset {
   margin: 0 0 10px;
   padding: 6px 10px 10px;

@@ -1,4 +1,4 @@
-import { RANGE_OPTIONS, ENHANCEMENT_OPTIONS, LOOK_OPTIONS } from "../data/signature-weapon-tables.js";
+import { BASE_OPTIONS, RANGE_OPTIONS, ENHANCEMENT_OPTIONS, LOOK_OPTIONS } from "../data/signature-weapon-tables.js";
 
 // apps/signature-weapon-builder-app.js가 제출한 폼 값({base, range,
 // enhancements:{value:bool}, extraRange, glowsCreature, look, name})을 받아
@@ -9,6 +9,7 @@ import { RANGE_OPTIONS, ENHANCEMENT_OPTIONS, LOOK_OPTIONS } from "../data/signat
 // 때문 — lib/tag-catalog.js 참고).
 export function computeSignatureWeapon(data) {
   const range = RANGE_OPTIONS.find((o) => o.value === data.range) ?? RANGE_OPTIONS[0];
+  const base = BASE_OPTIONS.find((o) => o.value === data.base);
   const look = LOOK_OPTIONS.find((o) => o.value === data.look);
   const selectedEnhancements = ENHANCEMENT_OPTIONS.filter((o) => data.enhancements?.[o.value]);
 
@@ -36,6 +37,7 @@ export function computeSignatureWeapon(data) {
 
   const glowsChosen = selectedEnhancements.some((e) => e.value === "glows");
   const descriptionLines = [];
+  if (base) descriptionLines.push(`기본 형태: ${base.label}`);
   if (look) descriptionLines.push(`외양: ${look.label}`);
   if (glowsChosen && data.glowsCreature) descriptionLines.push(`${data.glowsCreature} 앞에서 빛남`);
 

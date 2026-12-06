@@ -37,6 +37,34 @@ function takePending(actor) {
   return Date.now() - entry.at <= EXPIRE_MS ? entry.amount : 0;
 }
 
+// 시스템은 판정 때 item.system.tags(없으면 actor.system.tags)를 JSON.parse한다. 태그가 "무리, 큼" 같은
+// 쉼표 문자열로 저장돼 있으면 거기서 예외가 나서 굴림 자체가 안 된다(2026-12-06 DW02 세션 1: 손으로·도구로
+// 만든 몬스터의 피해 굴림이 눌러도 안 굴러감 — 시트를 한 번 닫으면 태그 위젯이 JSON으로 다시 저장해 풀렸다).
+// 굴리기 직전에 메모리 속 값만 [{value}] JSON으로 바꿔 준다(저장은 하지 않는다).
+function jsonTagsOrNull(tags) {
+  if (typeof tags !== "string" || !tags.trim()) return null;
+  try {
+    JSON.parse(tags);
+    return null;
+  } catch (err) {
+    const list = tags.split(",").map((t) => t.trim()).filter(Boolean);
+    return JSON.stringify(list.map((value) => ({ value })));
+  }
+}
+
+function repairTagsInMemory(doc) {
+  const sys = doc?.system;
+  if (!sys) return;
+  const fixed = jsonTagsOrNull(sys.tags);
+  if (fixed === null) return;
+  try {
+    sys.tags = fixed;
+    console.warn(`${MODULE_ID} | "${doc.name}" tags were not JSON; repaired in memory for this roll. Re-save the sheet to fix the data.`);
+  } catch (err) {
+    // 읽기 전용이면 그대로 둔다(시스템 오류가 그대로 난다)
+  }
+}
+
 /** ready에서 한 번 부른다. 던전월드 시스템의 판정 클래스를 불러와 감싼다. */
 export async function registerBondRollBonus() {
   if (game.system.id !== "dungeonworld") return;
@@ -51,6 +79,8 @@ export async function registerBondRollBonus() {
 
   const original = DwRolls.rollMoveExecute;
   const wrapped = async function (roll, dataset, templateData, form = null) {
+    repairTagsInMemory(this.item);
+    repairTagsInMemory(this.actor);
     if (String(roll ?? "").toLowerCase() === "bond") {
       const amount = takePending(this.actor);
       if (amount) dataset = { ...(dataset ?? {}), value: (Number(dataset?.value) || 0) + amount };
