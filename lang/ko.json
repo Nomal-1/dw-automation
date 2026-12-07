@@ -1125,6 +1125,7 @@
     "Spell": {
       "NoPrepared": "{name}에게 준비된 주문이 없어 건너뜁니다.",
       "ChooseTitle": "사용할 주문 선택",
+      "CastSpellName": "시전한 주문: {spell}",
       "ChooseLabel": "사용할 주문을 골라주세요",
       "NowOngoing": "지속 상태가 되었습니다 (페널티: {penalty})",
       "CastBlocked": "{name}은(는) 지속 중인 주문 때문에 지금은 주문을 시전할 수 없습니다.",

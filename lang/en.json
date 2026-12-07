@@ -1125,6 +1125,7 @@
     "Spell": {
       "NoPrepared": "{name} has no prepared spells; skipping.",
       "ChooseTitle": "Choose Spell",
+      "CastSpellName": "Spell cast: {spell}",
       "ChooseLabel": "Which spell did you cast?",
       "NowOngoing": "Now ongoing (penalty: {penalty})",
       "CastBlocked": "{name} cannot cast a spell right now due to an active ongoing spell.",

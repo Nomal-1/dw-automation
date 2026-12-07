@@ -261,6 +261,10 @@ async function onCreateChatMessage(message, options, userId) {
   if (!spell && hit) spell = await chooseSpell(actor, moveItem);
   if (!spell) return;
 
+  // 시스템의 주문 시전 카드에는 어떤 주문을 썼는지가 안 나온다(세션 1에서 지적).
+  // 카드 바로 뒤에 한 줄로 알린다.
+  announceActionApplied(actor, moveItem?.name ?? title, game.i18n.format("DWAUTO.Spell.CastSpellName", { spell: spell.name }));
+
   await runResolvedHandlers({ actor, moveItem, spell, result, isExtreme });
   if (hit) await resolveSpellCast(actor, spell, result, moveItem, isExtreme);
 }
