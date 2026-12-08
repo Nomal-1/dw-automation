@@ -4,13 +4,13 @@ import { MODULE_ID, SETTINGS } from "../constants.js";
 // on the hotbar alike — without touching the sheet's Normal/Advantage/Disadvantage switch.
 // A plain click still uses whatever the switch says.
 //
-// The system keeps the mode in actor.flags.dungeonworld.rollMode and reads it once, synchronously,
-// at the start of DwRolls.rollMoveExecute (rolls.js 1.10.0). So:
+// The system keeps the mode in actor.flags.dungeonworld.rollMode and reads it once inside
+// DwRolls.rollMoveExecute (rolls.js 1.10.0). So:
 // 1. a capture listener remembers the modifier keys of the latest click;
 // 2. DwRolls.rollMove (entered right after that click) turns them into a pending mode for the actor
 //    — kept until the actual roll, because moves that ask for a stat open a dialog first;
-// 3. DwRolls.rollMoveExecute sets the flag in memory only, lets the system read it, then puts the
-//    old value back. Nothing is saved.
+// 3. DwRolls.rollMoveExecute sets the flag in memory only while the roll runs, then puts the old
+//    value back. Nothing is saved.
 
 // Other automations may open confirm dialogs between the click and the roll, so clicks inside a
 // dialog do not overwrite the remembered keys, and the keys stay valid for a while.
@@ -83,11 +83,17 @@ export async function registerRollModeKeys() {
     actor.flags.dungeonworld ??= {};
     const before = actor.flags.dungeonworld.rollMode;
     actor.flags.dungeonworld.rollMode = mode;
+    // The system reads the mode after an await (it test-evaluates the formula first), so keep the
+    // in-memory value until the roll has finished. If the system saved a new mode meanwhile
+    // ("reset advantage after roll"), leave that alone.
+    const restore = () => {
+      if (actor.flags.dungeonworld?.rollMode === mode) actor.flags.dungeonworld.rollMode = before;
+    };
     try {
-      // The system reads the mode before its first await, so it is safe to restore right after.
-      return originalExecute.apply(this, args);
-    } finally {
-      if (actor.flags.dungeonworld.rollMode === mode) actor.flags.dungeonworld.rollMode = before;
+      return Promise.resolve(originalExecute.apply(this, args)).finally(restore);
+    } catch (err) {
+      restore();
+      throw err;
     }
   };
   DwRolls.rollMoveExecute = wrappedExecute;
