@@ -60,6 +60,26 @@ export function getSoldierHirelings() {
 }
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+// Korean particles: pick the form that fits the last syllable (ARCHITECTURE.md: 조사 규칙).
+const PARTICLES = { iga: ["이", "가"], eulreul: ["을", "를"], eunneun: ["은", "는"], wagwa: ["과", "와"] };
+export function josa(word, type) {
+  const w = String(word ?? "");
+  const code = w.charCodeAt(w.length - 1);
+  const [withFinal, withoutFinal] = PARTICLES[type];
+  if (code >= 0xac00 && code <= 0xd7a3) return w + ((code - 0xac00) % 28 ? withFinal : withoutFinal);
+  return `${w}${withFinal}(${withoutFinal})`;
+}
+/** name + its particle forms, for i18n strings like "{nameIga}". */
+export function nameParts(prefix, name) {
+  return {
+    [prefix]: name,
+    [`${prefix}Iga`]: josa(name, "iga"),
+    [`${prefix}Eulreul`]: josa(name, "eulreul"),
+    [`${prefix}Eunneun`]: josa(name, "eunneun"),
+    [`${prefix}Wagwa`]: josa(name, "wagwa")
+  };
+}
+
 const t = (key, data) => (data ? game.i18n.format(`DWAUTO.Hireling.${key}`, data) : game.i18n.localize(`DWAUTO.Hireling.${key}`));
 const signed = (n) => (n >= 0 ? `+${n}` : `${n}`);
 
@@ -91,7 +111,7 @@ async function promptBodyguardOnGM({ actorId, damage, hirelingIds }) {
     for (const g of guards) {
       const d = getHirelingData(g);
       buttons[`g${g.id}`] = {
-        label: t("BlockButton", { name: g.name, bonus: d.bodyguardCurrent }),
+        label: t("BlockButton", { ...nameParts("name", g.name), bonus: d.bodyguardCurrent }),
         callback: () => done(g.id)
       };
     }
@@ -111,8 +131,8 @@ async function promptBodyguardOnGM({ actorId, damage, hirelingIds }) {
   const bonus = data.bodyguardCurrent;
   const next = Math.max(0, bonus - 1);
   await hireling.setFlag(MODULE_ID, FLAG, { ...data, bodyguardCurrent: next });
-  announce(hireling, t("Blocked", { name: esc(hireling.name), target: esc(target.name), bonus, from: bonus, to: next }));
-  if (next === 0) announce(hireling, t("BodyguardSpent", { name: esc(hireling.name) }));
+  announce(hireling, t("Blocked", { ...nameParts("name", esc(hireling.name)), ...nameParts("target", esc(target.name)), bonus, from: bonus, to: next }));
+  if (next === 0) announce(hireling, t("BodyguardSpent", nameParts("name", esc(hireling.name))));
   return { hirelingId: chosenId, bonus };
 }
 
@@ -154,7 +174,7 @@ async function rollOrder(hireling, orderingActor) {
   const modNote = data.nextLoyaltyMod ? `<br><span class="dwauto-action-detail">${t("OrderModUsed", { mod: signed(data.nextLoyaltyMod) })}</span>` : "";
   await roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor: orderingActor ?? hireling }),
-    flavor: `<h3>${t("OrderTitle")}: ${esc(hireling.name)}</h3><p>${t(outcome, { name: esc(hireling.name) })}</p>${modNote}`
+    flavor: `<h3>${t("OrderTitle")}: ${esc(hireling.name)}</h3><p>${t(outcome, nameParts("name", esc(hireling.name)))}</p>${modNote}`
   });
   if (data.nextLoyaltyMod) {
     await updateActorAsGM(hireling, { [`flags.${MODULE_ID}.${FLAG}.nextLoyaltyMod`]: 0 });

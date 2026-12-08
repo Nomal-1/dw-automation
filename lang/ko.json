@@ -2363,23 +2363,23 @@
       "BodyguardNow": "지금 {now} / {max}",
       "BodyguardShort": "경호원 {now}/{max}",
       "Restore": "회복(휴식·치료)",
-      "Restored": "{name}의 경호원 수치가 {value}(으)로 회복되었습니다.",
+      "Restored": "{name}의 경호원 수치를 {value}까지 회복했습니다.",
       "BlockTitle": "고용인이 막아 줄까요?",
-      "BlockPrompt": "<b>{target}</b>에게 피해 {damage}이(가) 들어옵니다. 막아 줄 고용인을 고르세요 ({names}).",
-      "BlockButton": "{name}이(가) 막는다 (장갑 +{bonus})",
+      "BlockPrompt": "<b>{target}</b>에게 {damage}의 피해가 들어옵니다. 막아 줄 고용인을 고르세요 ({names}).",
+      "BlockButton": "{nameIga} 막는다 (장갑 +{bonus})",
       "NoBlockButton": "막지 않는다",
-      "Blocked": "<b>{name}</b>이(가) {target}을(를) 막아 줍니다 — 이번 공격에 장갑 +{bonus}. (경호원 {from} → {to})",
-      "BodyguardSpent": "<b>{name}</b>은(는) 더 이상 막아 줄 수 없습니다 (경호원 0). 휴식하거나 치료를 받으면 회복됩니다.",
+      "Blocked": "{nameIga} {targetEulreul} 막아 줍니다 — 이번 공격에 장갑 +{bonus}. (경호원 {from} → {to})",
+      "BodyguardSpent": "{nameEunneun} 더 이상 막아 줄 수 없습니다 (경호원 0). 휴식하거나 치료를 받으면 회복됩니다.",
       "CannotBlock": "지금은 막아 줄 수 없음(경호원 0)",
       "OrderButton": "무리한 명령",
       "OrderTitle": "무리한 명령",
-      "OrderStrong": "{name}은(는) 꿋꿋하게 명령을 수행합니다.",
-      "OrderWeak": "{name}은(는) 당장은 명령에 따르지만, 나중에 큰 보상을 요구합니다. 응하지 않으면 최악의 결별을 하게 됩니다.",
-      "OrderMiss": "{name}은(는) 명령을 따르지 않습니다. 마스터가 원하는 대로 응합니다.",
+      "OrderStrong": "{nameEunneun} 꿋꿋하게 명령을 수행합니다.",
+      "OrderWeak": "{nameEunneun} 당장은 명령에 따르지만, 나중에 큰 보상을 요구합니다. 응하지 않으면 최악의 결별을 하게 됩니다.",
+      "OrderMiss": "{nameEunneun} 명령을 따르지 않습니다. 마스터가 원하는 대로 응합니다.",
       "OrderModUsed": "다음 충성 판정 보정 {mod} 적용(소모)",
       "SoldierLabel": "고용인 합공",
-      "SoldierCheckbox": "{name}와(과) 합공 (피해 +{bonus})",
-      "SoldierApplied": "{name}의 도움으로 피해 +{bonus}. 반격 같은 안 좋은 효과는 대부분 {name}이(가) 대신 받습니다."
+      "SoldierCheckbox": "{nameWagwa} 합공 (피해 +{bonus})",
+      "SoldierApplied": "{name}의 도움으로 피해 +{bonus}. 반격 같은 안 좋은 효과는 대부분 {nameIga} 대신 받습니다."
     }
   }
 }

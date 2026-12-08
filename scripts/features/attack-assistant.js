@@ -1,5 +1,5 @@
 import { MODULE_ID, SETTINGS } from "../constants.js";
-import { getHirelingData, getSoldierHirelings } from "./hirelings.js";
+import { getHirelingData, getSoldierHirelings, nameParts } from "./hirelings.js";
 import { CompatDialog, confirmDialog } from "../lib/dialogs.js";
 import { TAG_CATALOG } from "../data/tag-catalog.js";
 import { DEFAULT_ATTACK_BEHAVIOR } from "../data/attack-moves.js";
@@ -489,7 +489,7 @@ async function handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle, so
     announceActionApplied(
       actor,
       game.i18n.localize("DWAUTO.Hireling.SoldierLabel"),
-      game.i18n.format("DWAUTO.Hireling.SoldierApplied", { name: h.name, bonus: getHirelingData(h).soldier })
+      game.i18n.format("DWAUTO.Hireling.SoldierApplied", { ...nameParts("name", h.name), bonus: getHirelingData(h).soldier })
     );
   }
 
@@ -537,7 +537,7 @@ function promptWeaponChoice(actor, ranged, extraDice, moveTitle) {
 
   const soldierRows = getSoldierHirelings()
     .map(
-      (h) => `<div class="form-group"><label>${game.i18n.format("DWAUTO.Hireling.SoldierCheckbox", { name: foundry.utils.escapeHTML(h.name), bonus: getHirelingData(h).soldier })}</label><input type="checkbox" name="soldier" value="${h.id}"></div>`
+      (h) => `<div class="form-group"><label>${game.i18n.format("DWAUTO.Hireling.SoldierCheckbox", { ...nameParts("name", foundry.utils.escapeHTML(h.name)), bonus: getHirelingData(h).soldier })}</label><input type="checkbox" name="soldier" value="${h.id}"></div>`
     )
     .join("");
 
