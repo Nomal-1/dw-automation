@@ -230,6 +230,7 @@ export const SETTING_CATEGORIES = {
   noteMovesMenu: "shared",
   [SETTINGS.ENABLE_ARMOR_ASSISTANT]: "general",
   [SETTINGS.ENABLE_HIRELINGS]: "general",
+  [SETTINGS.ENABLE_ROLL_MODE_KEYS]: "general",
   [SETTINGS.ENABLE_CLASS_GRANT_ASSISTANT]: "shared",
   classGrantMovesMenu: "shared",
   [SETTINGS.ENABLE_AID_OR_INTERFERE_ASSISTANT]: "general",

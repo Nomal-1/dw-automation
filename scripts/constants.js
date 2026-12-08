@@ -47,6 +47,7 @@ export const SETTINGS = {
   NOTE_MOVE_NAMES: "noteMoveNames",
   ENABLE_ARMOR_ASSISTANT: "enableArmorAssistant",
   ENABLE_HIRELINGS: "enableHirelings",
+  ENABLE_ROLL_MODE_KEYS: "enableRollModeKeys",
   BORN_OF_THE_SOIL_MOVE_NAMES: "bornOfTheSoilMoveNames",
   ENABLE_CLASS_GRANT_ASSISTANT: "enableClassGrantAssistant",
   CLASS_GRANT_MOVES: "classGrantMoves",

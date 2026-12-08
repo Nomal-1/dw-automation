@@ -994,6 +994,10 @@
       "EnableHirelings": {
         "Name": "Use hireling automation",
         "Hint": "Adds a Hireling tab to NPC sheets. Employed hirelings appear on player character sheets with an Order Hirelings button. Bodyguard: when a character takes damage the GM is asked whether the hireling blocks (armor +Bodyguard, drops by 1). Soldier: tick 'fight together' in the weapon dialog to add it to damage."
+      },
+      "EnableRollModeKeys": {
+        "Name": "Shift/Ctrl-click for advantage/disadvantage",
+        "Hint": "Shift-click a move or hotbar macro to roll once with advantage, Ctrl-click (Cmd on Mac) for disadvantage. A plain click uses the sheet's Normal/Advantage/Disadvantage switch, which is left unchanged."
       }
     },
     "Npc": {

@@ -1498,6 +1498,15 @@ export function registerSettings() {
   // Formshaper 장갑 선택 같은 '현재 활성 보정'을 더해 장갑 값을 덮어쓴다.
   // 마우스를 올리면 그 계산에 들어가는 항목을 미리 보여준다. 자세한 설계는
   // features/armor-assistant.js 참고.
+  game.settings.register(MODULE_ID, SETTINGS.ENABLE_ROLL_MODE_KEYS, {
+    name: "DWAUTO.Settings.EnableRollModeKeys.Name",
+    hint: "DWAUTO.Settings.EnableRollModeKeys.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
   game.settings.register(MODULE_ID, SETTINGS.ENABLE_HIRELINGS, {
     name: "DWAUTO.Settings.EnableHirelings.Name",
     hint: "DWAUTO.Settings.EnableHirelings.Hint",
