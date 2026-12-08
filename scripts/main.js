@@ -87,7 +87,7 @@ import { registerMigrationBackup } from "./lib/migration-backup.js";
 import { registerLegacyNameFixes } from "./lib/legacy-name-fixes.js";
 import { registerCoreQueries } from "./lib/gm-query.js";
 import { registerBondRollBonus } from "./lib/bond-roll-bonus.js";
-import { registerRollModeKeys } from "./lib/roll-mode-keys.js";
+import { registerRollModeKeys, registerRollModeKeybindings } from "./lib/roll-mode-keys.js";
 import { registerAutomationLog } from "./lib/automation-log.js";
 import { registerGmScreen, registerGmScreenSettings } from "./features/gm-screen.js";
 import { registerStatusIcons, registerStatusIconSettings } from "./features/status-icons.js";
@@ -100,6 +100,7 @@ Hooks.once("init", () => {
   registerSettings();
   registerGmScreenSettings();
   registerStatusIconSettings();
+  registerRollModeKeybindings();
   registerCoreQueries();
   registerSettingsTabs();
 });

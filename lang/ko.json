@@ -997,7 +997,7 @@
       },
       "EnableRollModeKeys": {
         "Name": "Shift/Ctrl 클릭으로 유리·불리 굴림",
-        "Hint": "무브나 핫바를 Shift+클릭하면 유리, Ctrl+클릭(Mac은 Cmd)하면 불리로 한 번 굴립니다. 그냥 클릭하면 시트의 일반/유리/불리 선택대로 굴립니다. 시트의 선택은 바꾸지 않습니다."
+        "Hint": "무브나 핫바를 Shift+클릭하면 유리, Ctrl+클릭(Mac은 Cmd)하면 불리로 한 번 굴립니다. 핫바 숫자 키는 Shift+숫자가 유리, Ctrl+Shift+숫자가 불리입니다(조작 설정에서 바꿀 수 있음). 그냥 클릭·숫자 키는 시트의 일반/유리/불리 선택대로 굴리고, 시트의 선택은 바꾸지 않습니다."
       }
     },
     "Npc": {
@@ -2384,6 +2384,10 @@
       "SoldierLabel": "고용인 합공",
       "SoldierCheckbox": "{nameWagwa} 합공 (피해 +{bonus})",
       "SoldierApplied": "{name}의 도움으로 피해 +{bonus}. 반격 같은 안 좋은 효과는 대부분 {nameIga} 대신 받습니다."
+    },
+    "RollModeKeys": {
+      "KeyAdv": "핫바 {n}번을 유리로 굴리기",
+      "KeyDis": "핫바 {n}번을 불리로 굴리기"
     }
   }
 }

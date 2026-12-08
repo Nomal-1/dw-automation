@@ -997,7 +997,7 @@
       },
       "EnableRollModeKeys": {
         "Name": "Shift/Ctrl-click for advantage/disadvantage",
-        "Hint": "Shift-click a move or hotbar macro to roll once with advantage, Ctrl-click (Cmd on Mac) for disadvantage. A plain click uses the sheet's Normal/Advantage/Disadvantage switch, which is left unchanged."
+        "Hint": "Shift-click a move or hotbar macro to roll once with advantage, Ctrl-click (Cmd on Mac) for disadvantage. Hotbar keys: Shift+number for advantage, Ctrl+Shift+number for disadvantage (rebind under Configure Controls). Plain clicks and keys use the sheet's switch, which is left unchanged."
       }
     },
     "Npc": {
@@ -2384,6 +2384,10 @@
       "SoldierLabel": "Fighting with a hireling",
       "SoldierCheckbox": "Fight together with {name} (damage +{bonus})",
       "SoldierApplied": "{name} helps: damage +{bonus}. {name} takes the brunt of any bad consequences."
+    },
+    "RollModeKeys": {
+      "KeyAdv": "Run hotbar slot {n} with advantage",
+      "KeyDis": "Run hotbar slot {n} with disadvantage"
     }
   }
 }

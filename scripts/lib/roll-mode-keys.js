@@ -92,3 +92,33 @@ export async function registerRollModeKeys() {
   };
   DwRolls.rollMoveExecute = wrappedExecute;
 }
+
+// Hotbar number keys: Shift+1..0 runs that slot with advantage, Ctrl+Shift+1..0 with disadvantage.
+// (Plain Ctrl+number is taken by the browser for switching tabs; Alt+number is Foundry's hotbar page.)
+// Players can rebind these under Configure Controls. Called from init.
+export function registerRollModeKeybindings() {
+  if (game.system.id !== "dungeonworld") return;
+  const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+  for (const [mode, modifiers, labelKey] of [
+    ["adv", ["Shift"], "DWAUTO.RollModeKeys.KeyAdv"],
+    ["dis", ["Control", "Shift"], "DWAUTO.RollModeKeys.KeyDis"]
+  ]) {
+    digits.forEach((digit, index) => {
+      game.keybindings.register(MODULE_ID, `hotbar-${mode}-${digit}`, {
+        name: game.i18n.format(labelKey, { n: digit }),
+        editable: [{ key: `Digit${digit}`, modifiers }],
+        onDown: () => {
+          if (!isEnabled()) return false;
+          const page = ui.hotbar?.page ?? 1;
+          const slot = (page - 1) * 10 + index + 1;
+          const macro = game.macros.get(game.user.hotbar?.[slot]);
+          if (!macro) return false;
+          lastClick = { mode, at: Date.now() };
+          macro.execute();
+          return true;
+        },
+        precedence: CONST.KEYBINDING_PRECEDENCE.NORMAL
+      });
+    });
+  }
+}
