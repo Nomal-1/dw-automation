@@ -990,6 +990,10 @@
       "FighterHalflingMoveNames": {
         "Name": "Fighter-Halfling Race Core Move Name",
         "Hint": "Comma-separated (default: 전사-하플링)."
+      },
+      "EnableHirelings": {
+        "Name": "Use hireling automation",
+        "Hint": "Adds a Hireling tab to NPC sheets. Employed hirelings appear on player character sheets with an Order Hirelings button. Bodyguard: when a character takes damage the GM is asked whether the hireling blocks (armor +Bodyguard, drops by 1). Soldier: tick 'fight together' in the weapon dialog to add it to damage."
       }
     },
     "Npc": {
@@ -2344,6 +2348,38 @@
       "SettingName": "Show status icons",
       "SettingHint": "Shows character states the automation keeps track of (next roll +1, Seeing Red, shapeshifted, Divine Protection hold, etc.) as token status icons and sheet effects. Display only: they change no numbers, and deleting an icon does not end the state (clear it from the GM screen's Party tab).",
       "EffectDescription": "Status shown by Dungeon World Automation Toolkit. It changes no numbers, and deleting it does not end the state. It disappears on its own when the state ends."
+    },
+    "Hireling": {
+      "TabLabel": "Hireling",
+      "TabLabelPlural": "Hirelings",
+      "TabHint": "Use this NPC as a hireling (rulebook: Hirelings). Turning on Employed adds a Hirelings tab to every player character sheet and makes this NPC Limited for players. Only Bodyguard and Soldier are automated; other skills are handled at the table.",
+      "Employed": "Employed",
+      "Loyalty": "Loyalty",
+      "Bodyguard": "Bodyguard",
+      "Soldier": "Soldier",
+      "Cost": "Cost",
+      "NextMod": "Next Loyalty roll",
+      "NextModShort": "next roll {mod}",
+      "BodyguardNow": "now {now} / {max}",
+      "BodyguardShort": "Bodyguard {now}/{max}",
+      "Restore": "Restore (rest/healing)",
+      "Restored": "{name}'s Bodyguard is restored to {value}.",
+      "BlockTitle": "Will a hireling block?",
+      "BlockPrompt": "<b>{target}</b> is taking {damage} damage. Choose a hireling to block ({names}).",
+      "BlockButton": "{name} blocks (armor +{bonus})",
+      "NoBlockButton": "No block",
+      "Blocked": "<b>{name}</b> blocks for {target} — armor +{bonus} against this attack. (Bodyguard {from} → {to})",
+      "BodyguardSpent": "<b>{name}</b> can't block any more (Bodyguard 0). Rest or healing restores it.",
+      "CannotBlock": "Can't block right now (Bodyguard 0)",
+      "OrderButton": "Order Hirelings",
+      "OrderTitle": "Order Hirelings",
+      "OrderStrong": "{name} stands firm and carries out the order.",
+      "OrderWeak": "{name} does it for now, but will come to you with a demand later. Refuse it and you part on the worst of terms.",
+      "OrderMiss": "{name} doesn't follow the order. The GM makes a move.",
+      "OrderModUsed": "Next Loyalty roll {mod} applied (used up)",
+      "SoldierLabel": "Fighting with a hireling",
+      "SoldierCheckbox": "Fight together with {name} (damage +{bonus})",
+      "SoldierApplied": "{name} helps: damage +{bonus}. {name} takes the brunt of any bad consequences."
     }
   }
 }

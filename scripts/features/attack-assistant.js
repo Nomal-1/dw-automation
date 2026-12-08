@@ -1,4 +1,5 @@
 import { MODULE_ID, SETTINGS } from "../constants.js";
+import { getHirelingData, getSoldierHirelings } from "./hirelings.js";
 import { CompatDialog, confirmDialog } from "../lib/dialogs.js";
 import { TAG_CATALOG } from "../data/tag-catalog.js";
 import { DEFAULT_ATTACK_BEHAVIOR } from "../data/attack-moves.js";
@@ -443,7 +444,7 @@ async function consumeWeaponUses(weapon) {
   }
 }
 
-async function handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle) {
+async function handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle, soldierIds = []) {
   let consumed = null;
 
   if (isRangedWeapon(weapon)) {
@@ -462,7 +463,10 @@ async function handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle) {
   const waitingForBonus = getWhatAreYouWaitingForBonus(actor);
   const damageForward = getPendingDamageForward(actor);
   const thiefHalflingBonus = getThiefHalflingRangedBonus(actor, isRangedWeapon(weapon));
-  const finalExtraDice = appendTerm(
+  // Hireling Soldier (features/hirelings.js): "fight together" adds +Soldier to the damage.
+  const soldiers = soldierIds.map((id) => game.actors.get(id)).filter(Boolean);
+  const soldierBonus = soldiers.reduce((sum, h) => sum + (getHirelingData(h).soldier || 0), 0);
+  const finalExtraDice0 = appendTerm(
     appendTerm(
       appendTerm(
         appendTerm(
@@ -475,10 +479,19 @@ async function handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle) {
     ),
     thiefHalflingBonus
   );
+  const finalExtraDice = appendTerm(finalExtraDice0, soldierBonus ? String(soldierBonus) : "");
   const finalDmgMod = (Number(dmgMod) || 0) + augBonus;
 
   await rollDamage(actor, weapon, finalDmgMod, finalExtraDice, conditionalTags);
   await consumeWeaponUses(weapon);
+
+  for (const h of soldiers) {
+    announceActionApplied(
+      actor,
+      game.i18n.localize("DWAUTO.Hireling.SoldierLabel"),
+      game.i18n.format("DWAUTO.Hireling.SoldierApplied", { name: h.name, bonus: getHirelingData(h).soldier })
+    );
+  }
 
   if (damageForward) {
     await clearPendingDamageForward(actor);
@@ -522,6 +535,12 @@ function promptWeaponChoice(actor, ranged, extraDice, moveTitle) {
     .map((w) => `<option value="${w.id}">${w.name}${w.system.tagsString ? ` (${w.system.tagsString})` : ""}</option>`)
     .join("");
 
+  const soldierRows = getSoldierHirelings()
+    .map(
+      (h) => `<div class="form-group"><label>${game.i18n.format("DWAUTO.Hireling.SoldierCheckbox", { name: foundry.utils.escapeHTML(h.name), bonus: getHirelingData(h).soldier })}</label><input type="checkbox" name="soldier" value="${h.id}"></div>`
+    )
+    .join("");
+
   new CompatDialog({
     title: game.i18n.localize("DWAUTO.Attack.WeaponDialogTitle"),
     content: `
@@ -534,6 +553,7 @@ function promptWeaponChoice(actor, ranged, extraDice, moveTitle) {
           <label>${game.i18n.localize("DWAUTO.Attack.ModLabel")}</label>
           <input type="number" name="mod" value="0">
         </div>
+        ${soldierRows}
       </form>
     `,
     buttons: {
@@ -542,7 +562,8 @@ function promptWeaponChoice(actor, ranged, extraDice, moveTitle) {
         callback: (html) => {
           const weapon = actor.items.get(html.find('[name="weapon"]').val());
           const dmgMod = Number(html.find('[name="mod"]').val()) || 0;
-          if (weapon) handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle);
+          const soldierIds = html.find('[name="soldier"]:checked').map((i, el) => el.value).get();
+          if (weapon) handleAmmoAndRoll(actor, weapon, dmgMod, extraDice, moveTitle, soldierIds);
         }
       },
       cancel: { label: game.i18n.localize("DWAUTO.Cancel") }

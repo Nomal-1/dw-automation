@@ -990,6 +990,10 @@
       "FighterHalflingMoveNames": {
         "Name": "전사-하플링 종족 핵심 액션 이름",
         "Hint": "쉼표로 구분해서 입력하세요(기본값: 전사-하플링)."
+      },
+      "EnableHirelings": {
+        "Name": "고용인 자동화 사용",
+        "Hint": "NPC 시트에 '고용인' 탭을 추가합니다. 고용 중인 고용인은 플레이어 캐릭터 시트의 '고용인' 탭에 나오고 '무리한 명령'을 굴릴 수 있습니다. 경호원은 캐릭터가 피해를 받을 때 GM에게 막아 줄지 묻고(장갑 +경호원, 1씩 감소), 병사는 무기 선택 창에서 합공을 고르면 피해에 더해집니다."
       }
     },
     "Npc": {
@@ -2344,6 +2348,38 @@
       "SettingName": "상태 아이콘 표시",
       "SettingHint": "자동화가 기억하는 캐릭터 상태(다음 판정 +1, 전사의 눈, 변신 중, 신의 보우 예비 등)를 토큰 상태 아이콘과 시트의 효과로 보여 줍니다. 보이기만 하는 아이콘이라 수치를 바꾸지 않고, 아이콘을 지워도 상태는 꺼지지 않습니다(GM 스크린 파티 탭에서 지우세요).",
       "EffectDescription": "던전월드 자동화 툴킷이 보여 주는 상태 표시입니다. 수치를 바꾸지 않으며, 지워도 상태는 꺼지지 않습니다. 상태가 끝나면 자동으로 사라집니다."
+    },
+    "Hireling": {
+      "TabLabel": "고용인",
+      "TabLabelPlural": "고용인",
+      "TabHint": "이 NPC를 고용인으로 씁니다(규칙집 '고용인'). '고용 중'을 켜면 모든 플레이어 캐릭터 시트에 고용인 탭이 생기고, 이 NPC는 플레이어에게 '제한' 권한으로 보입니다. 경호원·병사만 자동화되고 나머지 특기는 말로 처리합니다.",
+      "Employed": "고용 중",
+      "Loyalty": "충성",
+      "Bodyguard": "경호원",
+      "Soldier": "병사",
+      "Cost": "대가",
+      "NextMod": "다음 충성 판정 보정",
+      "NextModShort": "다음 판정 {mod}",
+      "BodyguardNow": "지금 {now} / {max}",
+      "BodyguardShort": "경호원 {now}/{max}",
+      "Restore": "회복(휴식·치료)",
+      "Restored": "{name}의 경호원 수치가 {value}(으)로 회복되었습니다.",
+      "BlockTitle": "고용인이 막아 줄까요?",
+      "BlockPrompt": "<b>{target}</b>에게 피해 {damage}이(가) 들어옵니다. 막아 줄 고용인을 고르세요 ({names}).",
+      "BlockButton": "{name}이(가) 막는다 (장갑 +{bonus})",
+      "NoBlockButton": "막지 않는다",
+      "Blocked": "<b>{name}</b>이(가) {target}을(를) 막아 줍니다 — 이번 공격에 장갑 +{bonus}. (경호원 {from} → {to})",
+      "BodyguardSpent": "<b>{name}</b>은(는) 더 이상 막아 줄 수 없습니다 (경호원 0). 휴식하거나 치료를 받으면 회복됩니다.",
+      "CannotBlock": "지금은 막아 줄 수 없음(경호원 0)",
+      "OrderButton": "무리한 명령",
+      "OrderTitle": "무리한 명령",
+      "OrderStrong": "{name}은(는) 꿋꿋하게 명령을 수행합니다.",
+      "OrderWeak": "{name}은(는) 당장은 명령에 따르지만, 나중에 큰 보상을 요구합니다. 응하지 않으면 최악의 결별을 하게 됩니다.",
+      "OrderMiss": "{name}은(는) 명령을 따르지 않습니다. 마스터가 원하는 대로 응합니다.",
+      "OrderModUsed": "다음 충성 판정 보정 {mod} 적용(소모)",
+      "SoldierLabel": "고용인 합공",
+      "SoldierCheckbox": "{name}와(과) 합공 (피해 +{bonus})",
+      "SoldierApplied": "{name}의 도움으로 피해 +{bonus}. 반격 같은 안 좋은 효과는 대부분 {name}이(가) 대신 받습니다."
     }
   }
 }

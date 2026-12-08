@@ -5,6 +5,7 @@ import { announceActionApplied } from "../lib/announce.js";
 import { getOpenDebilities, getDebilityLabel, hasAllDebilities } from "../lib/debilities.js";
 import { getShedCandidate, applyShed } from "./druid.js";
 import { getEquippedArmorItems, getSacrificableArmorItems, damageArmorItem } from "./armor-assistant.js";
+import { getBodyguardCandidates, resolveBodyguard } from "./hirelings.js";
 import { getOutnumberedAskCandidate, applyOutnumberedAnswer, isConditionActive } from "./underdog.js";
 import { findDecidingUser } from "../lib/deciding-user.js";
 import { getActiveOngoingSpells, removeActiveOngoingSpell } from "../lib/ongoing-spells-state.js";
@@ -635,7 +636,9 @@ function recalculateDamageForNewArmor(damage, options, newArmor) {
 
   const rawAmount = damage + (Number(armorInfo.reduced) || 0);
   const piercing = Number(armorInfo.piercing) || 0;
-  const newReduced = Math.max(newArmor - piercing, 0);
+  // A hireling bodyguard's block (features/hirelings.js) counts as extra armor for this hit only.
+  const effectiveArmor = newArmor + (Number(options?.dwautoBodyguardBonus) || 0);
+  const newReduced = Math.max(effectiveArmor - piercing, 0);
   return Math.max(rawAmount - newReduced, 0);
 }
 
@@ -715,7 +718,31 @@ function onPreUpdateActor(actor, changes, options, userId) {
 
   const candidates = getHitTriggerCandidates(actor);
   const outnumberedCandidates = getOutnumberedAskCandidate(actor);
-  if (candidates.length === 0 && outnumberedCandidates.length === 0) return true;
+  // Hireling bodyguards (features/hirelings.js): the GM is asked first, then the rest goes on.
+  const hasBodyguards = !!options?.dw?.armor && getBodyguardCandidates().length > 0;
+  if (candidates.length === 0 && outnumberedCandidates.length === 0 && !hasBodyguards) return true;
+
+  if (hasBodyguards) {
+    resolveBodyguard(actor, damage, options, recalculateDamageForNewArmor)
+      .then(({ damage: guardedDamage, options: guardedOptions }) => {
+        const guardedChanges = buildHpChange(changes, actor, guardedDamage);
+        if (candidates.length === 0 && outnumberedCandidates.length === 0) {
+          return actor.update(guardedChanges, { ...guardedOptions, [SKIP_FLAG]: true });
+        }
+        return relayHitTrigger(actor, guardedDamage, guardedChanges, guardedOptions, candidates, outnumberedCandidates);
+      })
+      .catch((err) => {
+        console.error(`${MODULE_ID} | hirelings: bodyguard step failed, applying original damage`, err);
+        actor.update(changes, { ...options, [SKIP_FLAG]: true });
+      });
+    return false;
+  }
+
+  relayHitTrigger(actor, damage, changes, options, candidates, outnumberedCandidates);
+  return false;
+}
+
+function relayHitTrigger(actor, damage, changes, options, candidates, outnumberedCandidates) {
 
   // 여기서 갱신을 막고(false 반환), 대화상자 결과에 따라 원래 변경사항을 다시
   // 적용하거나 대체 효과를 적용한다. preUpdate 훅은 반환값을 동기적으로만
@@ -737,7 +764,6 @@ function onPreUpdateActor(actor, changes, options, userId) {
     console.log(`${MODULE_ID} | hit-trigger: no other connected owner found for ${actor.name}, prompting locally`);
     handleIncomingDamage({ actor, damage, changes, options, candidates, outnumberedCandidates });
   }
-  return false;
 }
 
 // 약화를 새로 얻으면(피의 보루로 얻은 경우 포함, 원인 불문) Indomitable을

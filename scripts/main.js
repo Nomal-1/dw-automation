@@ -90,6 +90,7 @@ import { registerBondRollBonus } from "./lib/bond-roll-bonus.js";
 import { registerAutomationLog } from "./lib/automation-log.js";
 import { registerGmScreen, registerGmScreenSettings } from "./features/gm-screen.js";
 import { registerStatusIcons, registerStatusIconSettings } from "./features/status-icons.js";
+import { registerHirelings } from "./features/hirelings.js";
 
 // 자동화 기록(GM 스크린의 기록 탭)은 다른 기능이 콘솔에 남기는 오류까지 받아야 하므로 가장 먼저 건다.
 registerAutomationLog();
@@ -107,6 +108,7 @@ Hooks.once("init", () => {
 registerMigrationBackup();
 registerGmScreen();
 registerStatusIcons();
+registerHirelings();
 
 // game.dungeonworld.ItemDw(및 다른 시스템/모듈이 등록해두는 전역들)가 전부
 // 준비된 뒤에 감싸야 안전하므로 ready에서 등록한다.
