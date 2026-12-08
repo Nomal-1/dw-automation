@@ -996,8 +996,8 @@
         "Hint": "Adds a Hireling tab to NPC sheets. Employed hirelings appear on player character sheets with an Order Hirelings button. Bodyguard: when a character takes damage the GM is asked whether the hireling blocks (armor +Bodyguard, drops by 1). Soldier: tick 'fight together' in the weapon dialog to add it to damage."
       },
       "EnableRollModeKeys": {
-        "Name": "Shift/Ctrl-click for advantage/disadvantage",
-        "Hint": "Shift-click a move or hotbar macro to roll once with advantage, Ctrl-click (Cmd on Mac) for disadvantage. Hotbar keys: Shift+number for advantage, Ctrl+Shift+number for disadvantage (rebind under Configure Controls). Plain clicks and keys use the sheet's switch, which is left unchanged."
+        "Name": "Hold Shift to choose advantage/disadvantage",
+        "Hint": "Hold Shift while clicking a move or hotbar macro, or while pressing a hotbar number key, to choose Advantage/Normal/Disadvantage for that roll. Without Shift the sheet's switch is used and left unchanged. Hotbar keys can be rebound under Configure Controls."
       }
     },
     "Npc": {
@@ -2386,8 +2386,12 @@
       "SoldierApplied": "{name} helps: damage +{bonus}. {name} takes the brunt of any bad consequences."
     },
     "RollModeKeys": {
-      "KeyAdv": "Run hotbar slot {n} with advantage",
-      "KeyDis": "Run hotbar slot {n} with disadvantage"
+      "KeyAsk": "Run hotbar slot {n} and choose advantage/disadvantage",
+      "AskTitle": "Advantage / Normal / Disadvantage",
+      "AskPrompt": "How should {name} roll this time?",
+      "Adv": "Advantage",
+      "Normal": "Normal",
+      "Dis": "Disadvantage"
     }
   }
 }
