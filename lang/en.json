@@ -2397,13 +2397,14 @@
       "Title": "Wiki Search",
       "Open": "Wiki Search",
       "Placeholder": "Name, alias, or text…",
-      "Hint": "Separate words with spaces to require all of them. Enter opens the first result · Alt+K",
+      "Hint": "Separate words with spaces to require all of them. Enter opens the first result · Alt+K · chat: /wiki query",
       "NoResults": "Nothing found.",
       "OpenTip": "Click to open",
       "EnableName": "Enable wiki search",
-      "EnableHint": "Adds a Wiki Search button to the Journal tab and opens it with Alt+K. Searches journal names, aliases and text; results only include pages each user can see.",
+      "EnableHint": "Adds a Wiki Search button to the Journal tab and opens it with Alt+K. Searches journal names, aliases and text; results only include pages each user can see. Chat command \"/wiki query\" also works (results are shown only to you).",
       "KeybindName": "Open wiki search",
-      "KeybindHint": "Opens the window that searches journals by name, alias and text."
+      "KeybindHint": "Opens the window that searches journals by name, alias and text.",
+      "ChatMore": "{count} more — open the search window (Alt+K or /wiki) to see all."
     }
   }
 }

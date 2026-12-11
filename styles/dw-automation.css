@@ -1064,3 +1064,5 @@ button[data-action="awardXp"]:not(:disabled) { border-color: var(--gs-accent); c
 .dwauto-wiki-search .dwauto-ws-alias { display: block; font-size: .8em; opacity: .75; }
 .dwauto-wiki-search .dwauto-ws-snippet { font-size: .85em; opacity: .85; margin-top: 2px; }
 .dwauto-wiki-search mark { background: rgba(255, 200, 0, .45); color: inherit; padding: 0 1px; }
+.dwauto-ws-chat { margin: 0; padding-left: 1.1em; }
+.dwauto-ws-chat li { margin-bottom: 4px; }
