@@ -11,7 +11,7 @@ const MAX_RESULTS = 40;
 const SNIPPET = 60;
 
 // 본문 HTML -> 검색용 평문. 페이지가 바뀌면 다시 만든다.
-const textCache = new Map(); // pageId -> { stamp, text }
+const textCache = new Map(); // page uuid -> { stamp, text }
 function plainText(page) {
   const stamp = page._stats?.modifiedTime ?? 0;
   const cached = textCache.get(page.uuid);
@@ -19,7 +19,7 @@ function plainText(page) {
   let html = page.text?.content ?? "";
   html = html.replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@\w+\[([^\]]*)\]/g, "$1");
   const div = document.createElement("div");
-  div.innerHTML = html.replace(/<(br|\/p|\/li|\/h\d)>/gi, " $&");
+  div.innerHTML = html.replace(/<\/?(br|p|li|h\d|div|tr|td)\b[^>]*>/gi, " $&");
   const text = (div.textContent ?? "").replace(/\s+/g, " ").trim();
   textCache.set(page.uuid, { stamp, text });
   return text;
