@@ -2392,6 +2392,18 @@
       "Adv": "Advantage",
       "Normal": "Normal",
       "Dis": "Disadvantage"
+    },
+    "WikiSearch": {
+      "Title": "Wiki Search",
+      "Open": "Wiki Search",
+      "Placeholder": "Name, alias, or text…",
+      "Hint": "Separate words with spaces to require all of them. Enter opens the first result · Alt+K",
+      "NoResults": "Nothing found.",
+      "OpenTip": "Click to open",
+      "EnableName": "Enable wiki search",
+      "EnableHint": "Adds a Wiki Search button to the Journal tab and opens it with Alt+K. Searches journal names, aliases and text; results only include pages each user can see.",
+      "KeybindName": "Open wiki search",
+      "KeybindHint": "Opens the window that searches journals by name, alias and text."
     }
   }
 }

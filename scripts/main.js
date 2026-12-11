@@ -90,6 +90,7 @@ import { registerBondRollBonus } from "./lib/bond-roll-bonus.js";
 import { registerRollModeKeys, registerRollModeKeybindings } from "./lib/roll-mode-keys.js";
 import { registerAutomationLog } from "./lib/automation-log.js";
 import { registerGmScreen, registerGmScreenSettings } from "./features/gm-screen.js";
+import { registerWikiSearch, registerWikiSearchSettings } from "./features/wiki-search.js";
 import { registerStatusIcons, registerStatusIconSettings } from "./features/status-icons.js";
 import { registerHirelings } from "./features/hirelings.js";
 
@@ -99,6 +100,7 @@ registerAutomationLog();
 Hooks.once("init", () => {
   registerSettings();
   registerGmScreenSettings();
+  registerWikiSearchSettings();
   registerStatusIconSettings();
   registerRollModeKeybindings();
   registerCoreQueries();
@@ -109,6 +111,7 @@ Hooks.once("init", () => {
 // 백업해야 하므로, 반드시 아래 register*Assistant 호출들보다 먼저 등록한다.
 registerMigrationBackup();
 registerGmScreen();
+registerWikiSearch();
 registerStatusIcons();
 registerHirelings();
 
